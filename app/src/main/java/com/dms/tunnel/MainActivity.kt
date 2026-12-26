@@ -30,11 +30,7 @@ class MainActivity : Activity() {
         bouton.text = "Vérifier le lien"
         bouton.setOnClickListener {
             val texte = lien.text.toString().trim()
-            etat.text = when {
-                texte.startsWith("vless://") -> "Lien VLESS détecté"
-                texte.startsWith("vmess://") -> "Lien VMess détecté"
-                else -> "Lien non reconnu"
-            }
+            etat.text = decrire(texte)
         }
 
         val ecran = LinearLayout(this)
