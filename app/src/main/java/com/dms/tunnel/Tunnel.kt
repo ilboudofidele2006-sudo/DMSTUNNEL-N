@@ -148,6 +148,7 @@ class Tunnel : VpnService() {
     }
 
     private fun message(texte: String) {
+        noter(this, texte)
         Handler(Looper.getMainLooper()).post {
             Toast.makeText(applicationContext, texte, Toast.LENGTH_LONG).show()
         }
