@@ -12,6 +12,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 class MainActivity : Activity() {
+    private var lienChoisi = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
@@ -28,36 +30,39 @@ class MainActivity : Activity() {
         val etat = TextView(this)
         etat.gravity = Gravity.CENTER
 
-        val bouton = Button(this)
-        bouton.text = "Connecter"
-        bouton.setOnClickListener {
-            val texte = lien.text.toString().trim()
-            val info = decrire(texte)
+        val connecter = Button(this)
+        connecter.text = "Connecter"
+        connecter.setOnClickListener {
+            lienChoisi = lien.text.toString().trim()
+            val info = decrire(lienChoisi)
             etat.text = info
             if (info.startsWith("VMess") || info.startsWith("VLESS")) {
                 val demande = VpnService.prepare(this)
-                if (demande != null) startActivityForResult(demande, 1)
-                else etat.text = "VPN déjà autorisé"
+                if (demande != null) startActivityForResult(demande, 1) else lancer()
             }
+        }
+
+        val couper = Button(this)
+        couper.text = "Déconnecter"
+        couper.setOnClickListener {
+            startService(Intent(this, Tunnel::class.java))
+            etat.text = "Déconnecté"
         }
 
         val ecran = LinearLayout(this)
         ecran.orientation = LinearLayout.VERTICAL
         ecran.gravity = Gravity.CENTER
         ecran.fitsSystemWindows = true
-        ecran.addView(titre)
-        ecran.addView(lien)
-        ecran.addView(bouton)
-        ecran.addView(etat)
-
+        for (vue in listOf(titre, lien, connecter, couper, etat)) ecran.addView(vue)
         setContentView(ecran)
+    }
+
+    private fun lancer() {
+        startService(Intent(this, Tunnel::class.java).putExtra("lien", lienChoisi))
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1) {
-            val message = if (resultCode == RESULT_OK) "VPN autorisé" else "Autorisation refusée"
-            android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
-        }
+        if (requestCode == 1 && resultCode == RESULT_OK) lancer()
     }
 }
