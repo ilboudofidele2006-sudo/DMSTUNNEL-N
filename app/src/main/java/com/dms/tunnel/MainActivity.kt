@@ -1,6 +1,8 @@
 package com.dms.tunnel
 
 import android.app.Activity
+import android.content.Intent
+import android.net.VpnService
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -27,10 +29,16 @@ class MainActivity : Activity() {
         etat.gravity = Gravity.CENTER
 
         val bouton = Button(this)
-        bouton.text = "Vérifier le lien"
+        bouton.text = "Connecter"
         bouton.setOnClickListener {
             val texte = lien.text.toString().trim()
-            etat.text = decrire(texte)
+            val info = decrire(texte)
+            etat.text = info
+            if (info.startsWith("VMess") || info.startsWith("VLESS")) {
+                val demande = VpnService.prepare(this)
+                if (demande != null) startActivityForResult(demande, 1)
+                else etat.text = "VPN déjà autorisé"
+            }
         }
 
         val ecran = LinearLayout(this)
@@ -43,5 +51,13 @@ class MainActivity : Activity() {
         ecran.addView(etat)
 
         setContentView(ecran)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 1) {
+            val message = if (resultCode == RESULT_OK) "VPN autorisé" else "Autorisation refusée"
+            android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 }
