@@ -15,6 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 class Tunnel : VpnService() {
+    companion object { @Volatile var actif = false; var debut = 0L }
     private var interfaceVpn: ParcelFileDescriptor? = null
     private var moteur: CoreController? = null
 
@@ -51,6 +52,8 @@ class Tunnel : VpnService() {
             })
             moteur = controle
             controle.startLoop(config, vpn.fd)
+            actif = true
+            debut = android.os.SystemClock.elapsedRealtime()
             message("Tunnel démarré")
         } catch (e: Exception) {
             arreter()
@@ -154,6 +157,7 @@ class Tunnel : VpnService() {
     private fun arreter() {
         try { moteur?.stopLoop() } catch (_: Exception) {}
         moteur = null
+        actif = false
         try { interfaceVpn?.close() } catch (_: Exception) {}
         interfaceVpn = null
     }
